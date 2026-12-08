@@ -14,7 +14,7 @@ description = "Zome-boundary tests for the hREA DNA, driven by Holochain's Sweet
 # import "env"."__hc__get_init_properties_1"`, which is the host function the
 # newer hdk emits, so the mismatch surfaces as every test erroring rather than
 # as a compile failure.
-holochain = { version = "=0.7.0", features = ["test_utils"] }
+holochain = { version = "=0.7.2", features = ["test_utils"] }
 hrea_integrity = { path = "../../dnas/hrea/zomes/integrity/hrea" }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
