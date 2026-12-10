@@ -19,7 +19,7 @@ If you prefer to manage tools yourself instead of Nix, you will need: Holochain 
 nix develop
 ```
 
-This drops you into the Holonix shell (pinned to `holochain/holonix?ref=main-0.7`, locked in `flake.lock` at rev `ffcc7c63`) with the prompt `[holonix:...]`. Run every command below from inside this shell.
+This drops you into the Holonix shell (pinned to `holochain/holonix?ref=main-0.7`, locked in `flake.lock` at rev `a6153c51`) with the prompt `[holonix:...]`. Run every command below from inside this shell.
 
 ## Install dependencies
 

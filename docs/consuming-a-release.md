@@ -63,11 +63,11 @@ Three versions have to agree, and only two of them are in your `package.json`, w
 
 | Component | `happ-0.5.0-beta` | Where you set it |
 |---|---|---|
-| Holochain conductor | 0.7.x | your Nix shell or your Holochain install |
-| `@holochain/client` | `^0.21.0` | your `package.json` |
+| Holochain conductor | 0.7.2 or later 0.7.x | your Nix shell or your Holochain install |
+| `@holochain/client` | `^0.21.2` | your `package.json` |
 | `@valueflows/vf-graphql-holochain` | see below | your `package.json` |
 
-**The client and the conductor must move together.** `@holochain/client` 0.20 speaks to a 0.6 conductor and 0.21 speaks to a 0.7 one. Mixing them does not fail with a clear message.
+**The client and the conductor must move together.** `@holochain/client` 0.20 speaks to a 0.6 conductor and 0.21 speaks to a 0.7 one, and within 0.7 the pairing is tighter still: Holochain 0.7.2 needs client 0.21.2. The `GrantZomeCallCapability` request changed shape in Holochain 0.7.1, so an older 0.21 client fails at signing-credential setup with `Failed to deserialize request`. Mixing them does not fail with a clear message.
 
 **The adapter version line tracks the DNA line.** `0.700.x` pairs with the Holochain 0.7 releases and `0.600.x` with the 0.6 ones, so `@valueflows/vf-graphql-holochain@0.700.0-rc.0` is the adapter for `happ-0.5.0-beta.1`. That correspondence is a deliberate change: `happ-0.4.0-beta` shipped a DNA whose npm adapter was never republished, so the published version sat on the 0.6 line while the DNA had moved on. If you are pinning an older release, check the release notes rather than assuming, because the correspondence only holds from `0.700.0-rc.0` forward.
 
