@@ -11,7 +11,7 @@ ships a `flake.nix` that pins everything you need.
 
 - That is the only hard requirement. The Nix dev shell provides Holochain, the `hc` CLI, `lair-keystore`, the bootstrap service, the Rust toolchain (with the `wasm32-unknown-unknown` target), Node.js 24, `yarn`, and `binaryen`.
 
-If you prefer to manage tools yourself instead of Nix, you will need: Holochain 0.7.x (`hc`, `holochain`), Rust with the `wasm32-unknown-unknown` target, Node.js 24+, and `binaryen`. Nix is strongly recommended.
+If you prefer to manage tools yourself instead of Nix, you will need: Holochain 0.7.2 or later 0.7.x (`hc`, `holochain`), Rust with the `wasm32-unknown-unknown` target, Node.js 24+, and `binaryen`. Nix is strongly recommended.
 
 ## Enter the development shell
 
@@ -19,7 +19,7 @@ If you prefer to manage tools yourself instead of Nix, you will need: Holochain 
 nix develop
 ```
 
-This drops you into the Holonix shell (pinned to `holochain/holonix?ref=main-0.7`, locked in `flake.lock` at rev `ffcc7c63`) with the prompt `[holonix:...]`. Run every command below from inside this shell.
+This drops you into the Holonix shell (pinned to `holochain/holonix?ref=main-0.7`, locked in `flake.lock` at rev `a6153c51`) with the prompt `[holonix:...]`. Run every command below from inside this shell.
 
 ## Install dependencies
 

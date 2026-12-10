@@ -523,10 +523,10 @@
   resolved "https://registry.yarnpkg.com/@holochain-playground/cli/-/cli-0.300.1.tgz#f076d18f4a277b04dc86a13d6224887a35ee3199"
   integrity sha512-9cFMXbD+eTkpEWzoiVWC1O5U1ylHRubds7ovqzZZgF7bDGWDkEm4PYbcEIDnBRLrTo6QCkK2jQF5lj6SxX43UA==
 
-"@holochain/client@^0.21.0", "@holochain/client@^0.21.0-rc.1":
-  version "0.21.0"
-  resolved "https://registry.yarnpkg.com/@holochain/client/-/client-0.21.0.tgz#e19c780702043892287655b7cdb70a3896dd47d9"
-  integrity sha512-o1Fzu/9LXWSb1zP21sLXvhTihUKs/5r4ZEFKQW/e9MPogHiMsyt3/6AYKB+X0ZcUilC5sBSFODIAifRu0XMQqA==
+"@holochain/client@^0.21.2":
+  version "0.21.2"
+  resolved "https://registry.yarnpkg.com/@holochain/client/-/client-0.21.2.tgz#9fff0f201167ff7a1c0f6e169c7d78a131cb7da7"
+  integrity sha512-CwYlmig+izz9sCH1iww5kaH6qZbuBlSqY0oaVeBqAfbHHLS1ofeS5Lc3m32wbVxyKk+N48Jq3mhuKnC59R2nCA==
   dependencies:
     "@bitgo/blake2b" "^3.2.4"
     "@msgpack/msgpack" "^3.1.2"
@@ -538,51 +538,51 @@
     lodash-es "^4.17.21"
     ws "^8.18.3"
 
-"@holochain/hc-spin-rust-utils-darwin-arm64@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-darwin-arm64/-/hc-spin-rust-utils-darwin-arm64-0.700.0.tgz#238530f2e95e38adf33dbcdb30143c4759b9e958"
-  integrity sha512-cLIonlb3gBQgdeS0Z95oixhqUq3gm8+xlHk/6tc1E5NydS3PrT9xr5D1gMl2hs1PGOjI0siVu3C1F3Z/LMN3OQ==
+"@holochain/hc-spin-rust-utils-darwin-arm64@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-darwin-arm64/-/hc-spin-rust-utils-darwin-arm64-0.700.1.tgz#aa5e940b7dd49ec4c0f93c332044d0d98d4dc8d4"
+  integrity sha512-UtPVIt2fWvKIxd+P/5A+NN3UjmnshmK9wtCVe5RtcMmBrdmN1R+LddOO6tbcCl7DGglPoUEZdJ4vjPpRLhj33A==
 
-"@holochain/hc-spin-rust-utils-darwin-x64@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-darwin-x64/-/hc-spin-rust-utils-darwin-x64-0.700.0.tgz#7c59374955426329da9487bf7c716c34bac431fe"
-  integrity sha512-vAP/r6hvtTU3Umu1ifdXvmqfqOjYVPF9MfB1ZUl+GL0yZL+RzdifXlnUe5VKGEmJHwjgoDzs1dKUAuIRfr1S8g==
+"@holochain/hc-spin-rust-utils-darwin-x64@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-darwin-x64/-/hc-spin-rust-utils-darwin-x64-0.700.1.tgz#14dce75370d3440c36912e2210a13a41b1c7c178"
+  integrity sha512-kCzSlwIX8EuD2Vui861CmTupjEhg2tEPcw7wVu82YDkKB5VnOI40igbhTt1XBj0Dswr4UDKqO4vrJj7bKQPhQw==
 
-"@holochain/hc-spin-rust-utils-linux-arm64-gnu@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-linux-arm64-gnu/-/hc-spin-rust-utils-linux-arm64-gnu-0.700.0.tgz#812e5ed953f783c7b27b2100dcd3e9e23930f3b0"
-  integrity sha512-DF4sNfDRRByLVB7eq62U5JiQCmHnxvU9M2MO0TNtDI2eZca8yLEilMZnkaCGV28eoBUkdYl2KAOCTsyQt/yblA==
+"@holochain/hc-spin-rust-utils-linux-arm64-gnu@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-linux-arm64-gnu/-/hc-spin-rust-utils-linux-arm64-gnu-0.700.1.tgz#f830540bc0e9a3b1e7537ac27364ded574db2001"
+  integrity sha512-Z/VmkRJ7+IKcas0EnO9hrKYmu7otWp7H6DyFrnRYY8qWsOZXoo9aVJ/Ubyvtoh8jix3pMPot55dBn1P3kcHg/Q==
 
-"@holochain/hc-spin-rust-utils-linux-x64-gnu@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-linux-x64-gnu/-/hc-spin-rust-utils-linux-x64-gnu-0.700.0.tgz#be33abb5e9bc71e314230809c848a61bb7240348"
-  integrity sha512-Mnf0+kkpxpLKd9/LmDVPlDO8I2rxJNi9lKVYrwgCK67zHl2vNFaEGRj129QIEzgYaj8juBVmlmFQhZVH1OXqMQ==
+"@holochain/hc-spin-rust-utils-linux-x64-gnu@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-linux-x64-gnu/-/hc-spin-rust-utils-linux-x64-gnu-0.700.1.tgz#dc6dc036f0b5b92dbbcfc12cb563643b1ba68ab6"
+  integrity sha512-dQDjah4SrUk4oHNsP/iOUULzHNt1MXRfmjE+IaK8FbA3WeiKQkfysivRTGL3m6XUC2pM7G0wGqf03CqdtkvQnw==
 
-"@holochain/hc-spin-rust-utils-win32-x64-msvc@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-win32-x64-msvc/-/hc-spin-rust-utils-win32-x64-msvc-0.700.0.tgz#8dd5f7d72ec7c47a1a6aa4aaa7346c156f488df9"
-  integrity sha512-KD9tG/FljQYnpKaS4yLLU861tty9QW3iGyITXK0ND/Ovcjfsg7lvvcOqg45d17o35VnrOktM/jsKzSR0Vb94Bg==
+"@holochain/hc-spin-rust-utils-win32-x64-msvc@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils-win32-x64-msvc/-/hc-spin-rust-utils-win32-x64-msvc-0.700.1.tgz#b2f5c77920467251decc6082793adcc5610053a7"
+  integrity sha512-9n65ilctpeOTmaurhKJpMThiAeiad+GqWvaY9EXJ989LyUDrPHj04D1XfPPiYppFIad9aSzkouIR7uUjv2nu+A==
 
-"@holochain/hc-spin-rust-utils@0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils/-/hc-spin-rust-utils-0.700.0.tgz#6ddbde6cdc0bcc855a09eb6e3961f986bfef8b29"
-  integrity sha512-89babn5yVwnqTYVi0Q+P8+4MOLbG5A6rNlHYE0TZyLaXYAMvHZ1jXAzF0RhbA1aBQpn3nJ92RWfEB8i4Dhjv6A==
+"@holochain/hc-spin-rust-utils@0.700.1":
+  version "0.700.1"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin-rust-utils/-/hc-spin-rust-utils-0.700.1.tgz#d2ed45aa9591f50af8019571b731750e9ee622d4"
+  integrity sha512-O8RS6JbjBDD8NwGfGpUj9BuPWk+XLdFKdqhd3OT567kpi6qK2uGJO+ksUDZOO21Mu+AK62Ik4u5CZF78qL9tpw==
   optionalDependencies:
-    "@holochain/hc-spin-rust-utils-darwin-arm64" "0.700.0"
-    "@holochain/hc-spin-rust-utils-darwin-x64" "0.700.0"
-    "@holochain/hc-spin-rust-utils-linux-arm64-gnu" "0.700.0"
-    "@holochain/hc-spin-rust-utils-linux-x64-gnu" "0.700.0"
-    "@holochain/hc-spin-rust-utils-win32-x64-msvc" "0.700.0"
+    "@holochain/hc-spin-rust-utils-darwin-arm64" "0.700.1"
+    "@holochain/hc-spin-rust-utils-darwin-x64" "0.700.1"
+    "@holochain/hc-spin-rust-utils-linux-arm64-gnu" "0.700.1"
+    "@holochain/hc-spin-rust-utils-linux-x64-gnu" "0.700.1"
+    "@holochain/hc-spin-rust-utils-win32-x64-msvc" "0.700.1"
 
-"@holochain/hc-spin@^0.700.0":
-  version "0.700.0"
-  resolved "https://registry.yarnpkg.com/@holochain/hc-spin/-/hc-spin-0.700.0.tgz#c8eafcd76ac69f358c14f18d899c1bcf948750eb"
-  integrity sha512-dAYmMtGZINJLY660eWlAlUMmNu+qBQz6aAYRsolcUVukoxxHSZiumkTmrY/zbbcoV4Nb2KNVWFj9WzqIf23FLw==
+"@holochain/hc-spin@^0.700.2":
+  version "0.700.2"
+  resolved "https://registry.yarnpkg.com/@holochain/hc-spin/-/hc-spin-0.700.2.tgz#3538b24e4563211e2185649494086191b5a5e137"
+  integrity sha512-pe2L+CeVqGdL1AMg8a7+PGM60TBVgo2aHUCo3E01a1FIZtEeLEUAD5Zh9lJuN6AH8yhUoYPNV0fWR7/1AS+pwA==
   dependencies:
     "@electron-toolkit/preload" "^3.0.2"
     "@electron-toolkit/utils" "^4.0.0"
-    "@holochain/client" "^0.21.0-rc.1"
-    "@holochain/hc-spin-rust-utils" "0.700.0"
+    "@holochain/client" "^0.21.2"
+    "@holochain/hc-spin-rust-utils" "0.700.1"
     "@msgpack/msgpack" "^3.1.3"
     bufferutil "4.1.0"
     commander "15.0.0"
@@ -957,10 +957,10 @@
   integrity sha512-7gqG38EyHgyP1S+7+xomFtL+ZNHcKv6DwNaCZmJmo1vgMugyF3TCnXVg4t1uk89mLNwnLtnY3TpOpCOyp1/xHQ==
 
 "@valueflows/vf-graphql-holochain@file:modules/vf-graphql-holochain", "@valueflows/vf-graphql-holochain@link:modules/vf-graphql-holochain":
-  version "0.600.0-rc.1"
+  version "0.700.0-rc.0"
   dependencies:
     "@graphql-tools/schema" "^10.0.23"
-    "@holochain/client" "^0.21.0"
+    "@holochain/client" "^0.21.2"
     "@msgpack/msgpack" "^2.8.0"
     "@valueflows/vf-graphql" "^0.9.1-alpha.5"
     graphql "15.8.0"

@@ -65,8 +65,8 @@ The root `Cargo.toml` defines a workspace pinning the Holochain 0.7 SDK:
 
 ```toml
 [workspace.dependencies]
-hdi = "=0.8.0"   # Holochain Deterministic Integrity, used by the integrity zome
-hdk = "=0.7.0"   # Holochain Development Kit, used by the coordinator zome
+hdi = "=0.8.2"   # Holochain Deterministic Integrity, used by the integrity zome
+hdk = "=0.7.2"   # Holochain Development Kit, used by the coordinator zome
 holochain_serialized_bytes = "0.0.57"
 ```
 
@@ -79,7 +79,7 @@ members = ["dnas/*/zomes/coordinator/*", "dnas/*/zomes/integrity/*", "tests/swee
 default-members = ["dnas/*/zomes/coordinator/*", "dnas/*/zomes/integrity/*"]
 ```
 
-That crate builds for the host and pulls in the full conductor (`holochain = { version = "=0.7.0", features = ["test_utils"] }`), which must never reach the wasm build. `default-members` is what prevents it: a bare `cargo build --release --target wasm32-unknown-unknown` (`yarn build:zomes`) resolves to the zome crates only, and the wasm dependency graph contains no conductor crate. `cargo test -p hrea-sweettest` names the member explicitly and gets it.
+That crate builds for the host and pulls in the full conductor (`holochain = { version = "=0.7.2", features = ["test_utils"] }`), which must never reach the wasm build. `default-members` is what prevents it: a bare `cargo build --release --target wasm32-unknown-unknown` (`yarn build:zomes`) resolves to the zome crates only, and the wasm dependency graph contains no conductor crate. `cargo test -p hrea-sweettest` names the member explicitly and gets it.
 
 The crate used to be `exclude`d and carry its own `[workspace]`. Membership is the better shape for one reason that cost real time: two workspaces meant two `Cargo.lock` files, so the conductor's version lived in a file the 0.7 bump never read, and a 0.6.1 conductor was handed 0.7 wasm until every Sweettest test failed at module build with `unknown import "env"."__hc__get_init_properties_1"`. One lockfile makes that drift impossible to express.
 

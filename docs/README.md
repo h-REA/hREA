@@ -5,7 +5,7 @@ applications **with** hREA. For the conceptual overview and ecosystem context, s
 top-level [README](../README.md), [hrea.io](https://hrea.io), and the ValueFlows ontology
 at [valueflo.ws](https://www.valueflo.ws).
 
-This documentation describes the `happ-0.5.0-beta` release: Holochain 0.7, `hdk 0.7.0`, `hdi 0.8.0`, and the ValueFlows 1.0 surface. If you are pinning a released build rather than working in this repository, start with [Consuming a release](./consuming-a-release.md).
+This documentation describes the `happ-0.5.0-beta` release: Holochain 0.7, `hdk 0.7.2`, `hdi 0.8.2`, and the ValueFlows 1.0 surface. If you are pinning a released build rather than working in this repository, start with [Consuming a release](./consuming-a-release.md).
 
 ## What is hREA?
 
