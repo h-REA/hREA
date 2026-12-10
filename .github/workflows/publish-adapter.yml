@@ -58,6 +58,13 @@ jobs:
       - name: Install dependencies
         run: nix develop --command bash -c 'yarn install --frozen-lockfile'
 
+      # The adapter's build script is `tsc ...; node ./finish-build`: the `;`
+      # drops tsc's exit code and no tsconfig sets noEmitOnError, so a build
+      # with type errors still emits and still writes build/package.json.
+      # Type-check on its own first, so such a build is never published.
+      - name: Type-check the adapter
+        run: nix develop --command bash -c 'cd modules/vf-graphql-holochain && yarn tsc --noEmit -p tsconfig.dev.json'
+
       - name: Build the adapter
         run: nix develop --command bash -c 'yarn run build:graphql:adapter'
 
@@ -129,7 +136,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f modules/vf-graphql-holochain/build/package.json || {
-            echo "build/package.json missing: the adapter build did not finish" >&2
+            echo "build/package.json missing: finish-build did not write the package manifest (type errors are caught earlier, by the type-check step)" >&2
             exit 1
           }
           if [ -n "${NPM_TOKEN}" ]; then
