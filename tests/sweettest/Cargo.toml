@@ -7,7 +7,7 @@ description = "Zome-boundary tests for the hREA DNA, driven by Holochain's Sweet
 
 
 [dependencies]
-# Pinned to =0.7.0 to match the hdk/hdi the zomes are built with, so these tests
+# Pinned to =0.7.2 to match the hdk/hdi the zomes are built with, so these tests
 # exercise the DNA exactly as it ships. The whole holochain_* support family has
 # to move together: a conductor of one minor cannot host wasm built against
 # another. On 0.6.1 hosts the 0.7 wasm fails at module build with `unknown

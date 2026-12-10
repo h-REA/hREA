@@ -11,7 +11,7 @@ ships a `flake.nix` that pins everything you need.
 
 - That is the only hard requirement. The Nix dev shell provides Holochain, the `hc` CLI, `lair-keystore`, the bootstrap service, the Rust toolchain (with the `wasm32-unknown-unknown` target), Node.js 24, `yarn`, and `binaryen`.
 
-If you prefer to manage tools yourself instead of Nix, you will need: Holochain 0.7.x (`hc`, `holochain`), Rust with the `wasm32-unknown-unknown` target, Node.js 24+, and `binaryen`. Nix is strongly recommended.
+If you prefer to manage tools yourself instead of Nix, you will need: Holochain 0.7.2 or later 0.7.x (`hc`, `holochain`), Rust with the `wasm32-unknown-unknown` target, Node.js 24+, and `binaryen`. Nix is strongly recommended.
 
 ## Enter the development shell
 
