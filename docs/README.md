@@ -1,5 +1,7 @@
 # hREA Developer Documentation
 
+<!-- release-ready: 0.5.0-beta.1 -->
+
 In-repository documentation for developers working **on** hREA and developers building
 applications **with** hREA. For the conceptual overview and ecosystem context, see the
 top-level [README](../README.md), [hrea.io](https://hrea.io), and the ValueFlows ontology

@@ -3,6 +3,21 @@ name: Checks
 on: [push, pull_request]
 
 jobs:
+  # The release gate's own tests, and the markers it reads in this repository.
+  # No Nix and no install: Node 24 runs the TypeScript directly.
+  release-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test the release-ready check
+        run: node --test scripts/release-docs.test.mts
+
   checks:
     timeout-minutes: 100
     runs-on: ${{ matrix.os }}
