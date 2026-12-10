@@ -13,8 +13,32 @@ on:
 
 
 jobs:
+  # Seconds, before anything is created or built: a tag whose documentation
+  # was not re-read for its version is refused. The README, docs/README.md and
+  # the docs.hrea.io index each carry `<!-- release-ready: X.Y.Z -->`, and all
+  # three must name the tag's version (scripts/release-docs.mts). The site is
+  # read over the network; if that read fails, the release is refused.
+  docs-ready:
+    name: Documentation is marked ready for this version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # Through env, never interpolated into the script.
+      - name: Check the release-ready markers
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/release-docs.mts --tag "$TAG"
   # the create-release would be used once we want to create a specific release based on if the commit has a tag
   create-release:
+    needs: docs-ready
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3

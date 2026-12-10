@@ -1,5 +1,7 @@
 # hREA: The Holochain/REA coordination framework
 
+<!-- release-ready: 0.5.0-beta.2 -->
+
 <!-- MarkdownTOC -->
 
 - [About](#about)

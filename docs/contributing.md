@@ -65,6 +65,7 @@ Two workflows live in `.github/workflows/`:
 - **`test.yml`** (workflow name `Checks`) runs on every push and pull request. On `ubuntu-latest` it installs Nix (with a Cachix cache), enters the flake shell, installs dependencies, builds the GraphQL adapter, builds the WASM and hApp, then runs the Sweettest suite and the acceptance suite in turn. The job has a 100 minute timeout, and caches `target/` alongside the usual Cargo directories so the conductor is not recompiled from scratch on every run. One `target/` covers both halves now that the workspaces are unified.
 
 - **`release.yml`** fires on any pushed tag matching `happ-*` (for example `happ-0.4.0-beta`), from any branch. It creates a GitHub release and uploads two artifacts, `workdir/hrea.happ` and `dnas/hrea/workdir/hrea.dna`. Both names are worth checking against `.github/workflows/release.yml` before cutting a tag: until `0b7f36e6` the workflow still called a `build:holochain:release` script that no longer exists and still published the seven per-module DNA bundles of the retired multi-DNA layout, so the `happ-0.4.0-beta` run failed and its artifacts had to be uploaded by hand.
+  Before it creates anything, its `docs-ready` job refuses a tag whose documentation was not re-read for that version; see [Cutting a release](#cutting-a-release).
 
 Make sure `yarn run test:sweettest` and `yarn run test:acceptance` both pass locally before opening a PR, since CI runs the same suites.
 
@@ -79,6 +80,36 @@ When opening a PR:
 - Base it on the current integration branch, not `sprout` directly, unless your change genuinely has no dependency on in-flight work.
 - Give it a clear title and a description covering intent, the changes, and how to test.
 - Keep source changes and unrelated formatting or refactors separate.
+
+## Cutting a release
+
+A `happ-*` tag is refused unless three pages say they were re-read for its version.
+Each carries an invisible marker, `<!-- release-ready: X.Y.Z -->`, exactly one per page:
+
+| Page | What to re-read before raising its marker |
+|---|---|
+| `README.md` | The About and Documentation sections. |
+| `docs/README.md` | Every page under `docs/`, above all the versions named in `docs/README.md`, `consuming-a-release.md`, `graphql-api.md` and `getting-started.md`. |
+| `docs/README.md` on `main` of [h-REA/graphql-developer-docs](https://github.com/h-REA/graphql-developer-docs), which publishes [docs.hrea.io](https://docs.hrea.io) | The site pages, above all the version strings and the download URL in the integration guide and `consuming-a-release.md`. |
+
+The version is the tag without its `happ-` prefix: `happ-0.5.0-beta.2` needs `<!-- release-ready: 0.5.0-beta.2 -->` on all three.
+Raise each marker in the PR that brings its page up to date, so the docs site's PR is merged to `main` before the tag is pushed.
+
+The check is `scripts/release-docs.mts`, run by the `docs-ready` job at the top of `release.yml` in a few seconds, before the release is created or the hour-long build starts.
+It needs Node 24 and nothing else, so you can run it before tagging:
+
+```bash
+node scripts/release-docs.mts --tag happ-0.5.0-beta.2
+```
+
+It prints every page that is behind, with what to re-read, and exits non-zero.
+The docs site is read from `raw.githubusercontent.com` without authentication; if that read fails for any reason (network, a 404, a 5xx), the release is refused rather than released unchecked, and re-running the job is the fix once the page answers.
+That address is served from a cache, so a marker merged to the site a few minutes before the tag may not be seen yet; re-run the job.
+To release again after a refusal, fix the pages, then delete and re-push the tag.
+
+A marker proves its page was read for the release, not that the page is right.
+The pattern is ported from Requests and Offers, whose [`scripts/release-readme.ts`](https://github.com/happenings-community/requests-and-offers/blob/main/scripts/release-readme.ts) gates its README the same way.
+The check's own tests run in the `release-docs` job of `test.yml` on every push: `node --test scripts/release-docs.test.mts`.
 
 ## Publishing the GraphQL adapter
 
