@@ -473,57 +473,61 @@ export async function runRegressions(client: Client, r: Runner): Promise<void> {
     return 'agreementBundles lists the bundle and its name'
   })
 
-  // ── Relay backwards pagination on agents ────────────────────────────────
-  await step('agents pagination preserves exact positional and cursor boundaries', async () => {
-    const all = await client.query({
-      query: gql`query { agents { edges { cursor node { id } } } }`,
-      fetchPolicy: 'no-cache',
-    })
-    const edges = all.data?.agents?.edges ?? []
-    assert(edges.length >= 4, `need at least 4 agents to exercise backwards paging, found ${edges.length}`)
-    const allIds = edges.map((e: any) => e.node.id)
+  // ── Relay pagination on agents ──────────────────────────────────────────
+  await step('agents pagination applies cursor bounds before page sizes', async () => {
+    // With Alice and Bob above, this also gives a standalone run more than ten agents.
+    for (let i = 0; i < 10; i++) {
+      await client.mutate({ mutation: CREATE_PERSON, variables: { p: { name: `Relay ${i}` } } })
+    }
+    type Bounds = { first?: number, last?: number, after?: string, before?: string }
+    type Edge = { cursor: string, node: { id: string } }
+    const page = async (variables: Bounds) => {
+      const q = await client.query({
+        query: gql`
+          query ($first: Int, $last: Int, $after: String, $before: String) {
+            agents(first: $first, last: $last, after: $after, before: $before) {
+              edges { cursor node { id } }
+              pageInfo { startCursor endCursor hasPreviousPage hasNextPage pageLimit }
+            }
+          }
+        `,
+        variables,
+        fetchPolicy: 'no-cache',
+      })
+      return q.data.agents
+    }
+    const { edges: all } = await page({})
+    const count = all.length
+    assert(count >= 12, `expected at least 12 agents, got ${count}`)
+    assert(all.every((e: Edge) => e.cursor && e.cursor !== e.node.id), 'expected opaque link cursors')
 
-    const bounded = await client.query({
-      query: gql`query { agents(first: 3, last: 5) { edges { node { id } } } }`,
-      fetchPolicy: 'no-cache',
-    })
-    const boundedIds = (bounded.data?.agents?.edges ?? []).map((e: any) => e.node.id)
-    assert(JSON.stringify(boundedIds) === JSON.stringify(allIds.slice(2, 5)), 'first=3,last=5 returned the wrong positional slice')
+    const check = async (args: Bounds, start: number, end: number) => {
+      const { edges, pageInfo } = await page(args)
+      const label = JSON.stringify(args)
+      assert(edges.length === end - start, `${label} returned ${edges.length} agents, expected ${end - start}`)
+      edges.forEach((edge: Edge, i: number) => {
+        const expected = all[start + i]
+        assert(edge.node.id === expected.node.id && edge.cursor === expected.cursor, `${label} wrong edge at ${i}`)
+      })
+      assert(pageInfo.startCursor === (edges[0]?.cursor ?? null), `${label} wrong startCursor`)
+      assert(pageInfo.endCursor === (edges[edges.length - 1]?.cursor ?? null), `${label} wrong endCursor`)
+      assert(pageInfo.hasPreviousPage === (start > 0), `${label} wrong hasPreviousPage`)
+      assert(pageInfo.hasNextPage === (end < count), `${label} wrong hasNextPage`)
+      assert(pageInfo.pageLimit === (args.first ?? args.last ?? null), `${label} wrong pageLimit`)
+    }
 
-    const firstThree = await client.query({
-      query: gql`query { agents(last: 3) { edges { node { id } } } }`,
-      fetchPolicy: 'no-cache',
-    })
-    const firstThreeIds = (firstThree.data?.agents?.edges ?? []).map((e: any) => e.node.id)
-    assert(JSON.stringify(firstThreeIds) === JSON.stringify(allIds.slice(0, 3)), 'last=3 returned the wrong positional slice')
-
-    const beforeCursor = edges[edges.length - 1].cursor
-    const before = await client.query({
-      query: gql`query ($c: String!) { agents(before: $c) { edges { node { id } } } }`,
-      variables: { c: beforeCursor },
-      fetchPolicy: 'no-cache',
-    })
-    const head = (before.data?.agents?.edges ?? []).map((e: any) => e.node.id)
-    assert(JSON.stringify(head) === JSON.stringify(allIds.slice(0, -1)), 'before cursor returned the wrong exact prefix')
-
-    const afterCursor = edges[1].cursor
-    const after = await client.query({
-      query: gql`query ($c: String!) { agents(after: $c) { edges { node { id } } } }`,
-      variables: { c: afterCursor },
-      fetchPolicy: 'no-cache',
-    })
-    const afterIds = (after.data?.agents?.edges ?? []).map((e: any) => e.node.id)
-    assert(JSON.stringify(afterIds) === JSON.stringify(allIds.slice(2)), 'after cursor returned the wrong exact suffix')
-
-    const rangeEnd = Math.min(5, edges.length - 1)
-    const between = await client.query({
-      query: gql`query ($after: String!, $before: String!) { agents(after: $after, before: $before) { edges { node { id } } } }`,
-      variables: { after: edges[1].cursor, before: edges[rangeEnd].cursor },
-      fetchPolicy: 'no-cache',
-    })
-    const betweenIds = (between.data?.agents?.edges ?? []).map((e: any) => e.node.id)
-    assert(JSON.stringify(betweenIds) === JSON.stringify(allIds.slice(2, rangeEnd)), 'after+before returned the wrong exact range')
-    say('Positional and cursor bounds return the exact ordered agent slices.')
-    return 'first+last, last, before, after and after+before preserve exact order'
+    await check({ first: 10 }, 0, 10)
+    await check({ last: 10 }, count - 10, count)
+    await check({ after: all[1].cursor }, 2, count)
+    await check({ before: all[count - 1].cursor }, 0, count - 1)
+    await check({ after: all[1].cursor, before: all[5].cursor }, 2, 5)
+    await check({ first: 3, after: all[1].cursor }, 2, 5)
+    await check({ last: 3, before: all[5].cursor }, 2, 5)
+    await check({ first: 5, last: 3 }, 2, 5)
+    await check({ first: 0 }, 0, 0)
+    await check({ last: 0 }, count, count)
+    await check({ after: all[count - 1].cursor, first: 10 }, count, count)
+    await check({ before: all[0].cursor, last: 10 }, 0, 0)
+    return 'forward, backward, bounded and empty pages preserve order and pageInfo'
   })
 }
