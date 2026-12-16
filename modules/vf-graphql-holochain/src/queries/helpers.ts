@@ -32,7 +32,7 @@ export async function getAll(cell: any, type: string, args: any) {
     return await getPaginatedCollection(
         cell, 
         "get_all_" + pluralize(type), 
-        "get_latest_rea_" + type,
+        null,
         args
     )
 }

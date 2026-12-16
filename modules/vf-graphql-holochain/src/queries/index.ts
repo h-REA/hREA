@@ -1,7 +1,7 @@
 import Action from "./action.js"
 import Agent from "./agent.js"
 import { getAll, getOne } from "./helpers.js"
-import { getCollection, paginateCollection } from "../util.js"
+import { getPaginatedCollection } from "../util.js"
 
 export default (cell: any) => {
     return Object.assign({
@@ -34,12 +34,10 @@ export default (cell: any) => {
         // VF 1.0: offers and requests are proposals filtered by vf:Proposal.purpose.
         // Both route to the dedicated get_proposals_by_purpose zome fn (closes #322).
         offers: async (root, args) => {
-            const collection = await getCollection(cell, "get_proposals_by_purpose", "offer", args)
-            return paginateCollection(collection, args)
+            return getPaginatedCollection(cell, "get_proposals_by_purpose", "offer", args)
         },
         requests: async (root, args) => {
-            const collection = await getCollection(cell, "get_proposals_by_purpose", "request", args)
-            return paginateCollection(collection, args)
+            return getPaginatedCollection(cell, "get_proposals_by_purpose", "request", args)
         },
         recipeExchanges: async (root, args) => { return await getAll(cell, "recipe_exchange", args) },
         recipeExchange: async (root, args) => { return await getOne(cell, "recipe_exchange", args) },

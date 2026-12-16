@@ -27,90 +27,78 @@ export function extractIds(obj: ExtractIdsInput): ExtractIdsOutput {
   return output
 }
 
-export async function getPaginatedCollection(cell: any, linkFunc: string, entryFunc: string, paginated: PagingParams) {
-  const collection = await getCollection(cell, linkFunc, null, paginated);
-  const paginatedCollection = paginateCollection(collection, paginated);
-  return paginatedCollection
+// get_links doesn't define an order for simultaneous links. Use the same
+// tie-breaker for selecting the latest revision and for walking the connection.
+function compareLinks(a: Link, b: Link): number {
+  if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp
+  for (let i = 0; i < a.create_link_hash.length; i++) {
+    const diff = a.create_link_hash[i] - b.create_link_hash[i]
+    if (diff !== 0) return diff
+  }
+  return 0
 }
-  
-export function paginateCollection(collection: any, args: PagingParams) {
-  const paginated = collection.map((item: any) => {
-      return {
-          __typename: 'AgentEdge',
-          cursor: item.id,
-          node: {
-              ...item,
-              __typename: item.agentType
-          }
-      }
+
+function linkCursor(link: Link): string {
+  return encodeHashToBase64(encode([link.timestamp, link.create_link_hash]))
+}
+
+export async function getPaginatedCollection(
+  cell: any,
+  linkFunc: string,
+  payload: string | null,
+  { first, after, last, before }: PagingParams
+) {
+  if (first != null && first < 0) throw new Error('first must be non-negative')
+  if (last != null && last < 0) throw new Error('last must be non-negative')
+
+  const links = (await getCollectionLinks(cell, linkFunc, payload)).sort(compareLinks)
+  // Relay applies exclusive cursor bounds first, then first, then last.
+  let start = after == null ? 0 : links.findIndex(link => linkCursor(link) === after) + 1
+  const beforeIndex = before == null ? -1 : links.findIndex(link => linkCursor(link) === before)
+  let end = beforeIndex === -1 ? links.length : Math.max(start, beforeIndex)
+  if (first != null) end = Math.min(end, start + first)
+  if (last != null) start = Math.max(start, end - last)
+
+  // Cache hits can precede fetched records, and the zome omits missing ones.
+  // Match by revision so a node always gets its own link's cursor.
+  const page = links.slice(start, end)
+  const entries = await getEntries(cell, page)
+  const byRevision = new Map(entries.map(entry => [entry.revisionId, entry]))
+  const edges = page.flatMap(link => {
+    const node = byRevision.get(encodeHashToBase64(link.target))
+    return node ? [{ cursor: linkCursor(link), node }] : []
   })
+
   return {
-      pageInfo: {
-          endCursor: null,
-          hasNextPage: false,
-          hasPreviousPage: false,
-          pageLimit: null,
-          startCursor: null,
-          totalCount: null,
-      },
-      edges: paginated
+    edges,
+    pageInfo: {
+      startCursor: edges[0]?.cursor ?? null,
+      endCursor: edges[edges.length - 1]?.cursor ?? null,
+      hasPreviousPage: start > 0,
+      hasNextPage: end < links.length,
+      pageLimit: first ?? last ?? null,
+      totalCount: null,
+    },
   }
 }
 
-export async function getCollectionLinks(
-  cell: any, 
-  linkFunc: string, 
-  payload: any, 
-  paginated?: PagingParams
-) {
-    const result = await cell.callZome({
-        zome_name: 'hrea',
-        fn_name: linkFunc,
-        payload,
-    })
-    const dedupedLinks: Array<Link> = Array.from(
-        result.reduce((map: Map<string, Link>, link: Link) => {
-            const encodedTarget = encodeHashToBase64(link.tag);
-            if (!map.has(encodedTarget) || (map.get(encodedTarget)?.timestamp ?? 0) < link.timestamp) {
-                map.set(encodedTarget, link);
-            }
-            return map;
-        }, new Map()).values()
-    );
-    return dedupedLinks
+export async function getCollectionLinks(cell: any, linkFunc: string, payload: any): Promise<Link[]> {
+  const links: Link[] = await cell.callZome({
+    zome_name: 'hrea',
+    fn_name: linkFunc,
+    payload,
+  })
+  const latest = new Map<string, Link>()
+  for (const link of links) {
+    const id = encodeHashToBase64(link.tag)
+    const previous = latest.get(id)
+    if (!previous || compareLinks(previous, link) < 0) latest.set(id, link)
+  }
+  return Array.from(latest.values())
 }
 
-export async function getCollection(
-  cell: any, 
-  linkFunc: string, 
-  payload: any, 
-  paginated?: PagingParams
-) {
-    const dedupedLinks = await getCollectionLinks(cell, linkFunc, payload, paginated);
-
-    // handle pagination
-    if (paginated) {
-      const allLinkTags = dedupedLinks.map((link: Link) => encodeHashToBase64(link.tag))
-      let sliceBegins = 0
-      let sliceEnds = dedupedLinks.length
-      if (paginated?.first) {
-        sliceBegins = Math.max(paginated?.first - 1, sliceBegins)
-      } else if (paginated?.after) {
-        sliceBegins = Math.max((allLinkTags.indexOf(paginated?.after || "") + 1), sliceBegins)
-      }
-      if (paginated?.last) {
-        sliceEnds = Math.min(paginated?.last, sliceEnds)
-      } else if (paginated?.before) {
-        sliceEnds = Math.min(allLinkTags.indexOf(paginated?.before || ""), sliceEnds)
-      }
-      
-      const paginatedLinks = dedupedLinks.slice(sliceBegins, sliceEnds)
-      const entries = await getEntries(cell, paginatedLinks);
-      return entries
-    } else {
-      const entries = await getEntries(cell, dedupedLinks);
-      return entries
-    }
+export async function getCollection(cell: any, linkFunc: string, payload: any) {
+  return getEntries(cell, await getCollectionLinks(cell, linkFunc, payload))
 }
 
 export async function getEntries(cell: any, list: Link[]) {

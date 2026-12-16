@@ -150,6 +150,11 @@ export async function runCrudSuite(client: Client, r: Runner): Promise<void> {
     for (let n = 0; n < 7; n++) {
       await client.mutate({ mutation: CREATE_PERSON, variables: { p: { name: `Page Agent ${n}` } } })
     }
+    const all = await client.query({
+      query: gql`query { agents { edges { node { id } } } }`,
+      fetchPolicy: 'no-cache',
+    })
+    const expected = all.data.agents.edges.map((edge: any) => edge.node.id)
     const seen = new Set<string>()
     let after: string | undefined
     let pages = 0
@@ -159,13 +164,17 @@ export async function runCrudSuite(client: Client, r: Runner): Promise<void> {
         variables: { first: 4, after },
       })
       const edges = q.data?.agents?.edges ?? []
+      assert(edges.length === Math.min(4, expected.length - seen.size), 'incorrect agent page size')
       for (const e of edges) {
         assert(!seen.has(e.node.id), `duplicate node across pages: ${e.node.id}`)
+        assert(e.node.id === expected[seen.size], 'cursor walk skipped or reordered an agent')
         seen.add(e.node.id)
       }
       pages++
       const pi = q.data?.agents?.pageInfo
-      if (!pi?.hasNextPage || !pi?.endCursor || pages > 20) break
+      assert(pi?.hasNextPage === (seen.size < expected.length), 'incorrect hasNextPage')
+      if (!pi.hasNextPage) break
+      assert(pi.endCursor && pi.endCursor === edges[edges.length - 1].cursor, 'missing or incorrect endCursor')
       after = pi.endCursor
     }
     assert(seen.size >= 7, `pagination walk saw only ${seen.size} agents`)
